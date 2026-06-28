@@ -1,0 +1,9 @@
+{
+  "name": "ltl-tripwire-efficiency-briefing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LtL $97 Efficiency Briefing — interactive diagnostic tripwire",
+  "dependencies": {
+    "stripe": "^16.12.0"
+  }
+}
