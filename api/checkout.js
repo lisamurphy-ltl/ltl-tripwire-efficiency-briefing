@@ -13,6 +13,10 @@ module.exports = async (req, res) => {
   if (!process.env.STRIPE_SECRET_KEY) { res.status(500).json({ error: "Stripe not configured yet" }); return; }
 
   try {
+    const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: "Please enter a valid checkout email." });
+    }
     const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
     const amount = parseInt(process.env.PRICE_AMOUNT_CENTS || "9700", 10);
     const base = baseUrl(req);
@@ -33,6 +37,9 @@ module.exports = async (req, res) => {
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      customer_email: email,
+      after_expiration: { recovery: { enabled: true } },
+      metadata: { offer: "efficiency-briefing", ...(req.body.cart_consent === true ? { cart_consent: "yes", cart_policy: "three_v1" } : {}) },
       line_items: [lineItem],
       payment_method_types: ["card"],
       allow_promotion_codes: true,
