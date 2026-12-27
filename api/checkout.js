@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
       mode: "payment",
       customer_email: email,
       after_expiration: { recovery: { enabled: true } },
-      metadata: { offer: "efficiency-briefing", ...(req.body.cart_consent === true ? { cart_consent: "yes" } : {}) },
+      metadata: { offer: "efficiency-briefing", ...(req.body.cart_consent === true ? { cart_consent: "yes", cart_policy: "three_v1" } : {}) },
       line_items: [lineItem],
       payment_method_types: ["card"],
       allow_promotion_codes: true,
