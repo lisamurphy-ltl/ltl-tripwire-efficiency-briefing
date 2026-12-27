@@ -74,6 +74,14 @@
         h("blockquote", { class: "proof" }, [s.proof, h("cite", {}, [s.proofAttribution])]),
         h("p", { class: "guide-line", html: "<b>" + s.guide + "</b><br>" + s.guideName }),
       ]),
+      h("div", { class: "field" }, [
+        h("label", { for: "checkoutEmail" }, ["Checkout email"]),
+        h("input", { id: "checkoutEmail", type: "email", autocomplete: "email", required: "", maxlength: 254 }),
+        h("label", { style: "display:block;margin:1em 0" }, [
+          h("input", { type: "checkbox", name: "cart_consent", autocomplete: "off", style: "width:auto" }),
+          " Email me a reminder if I don’t finish this checkout (optional)."
+        ])
+      ]),
       h("div", { class: "btn-row" }, [
         h("button", { class: "btn", id: "buyBtn", onclick: startCheckout }, [s.cta]),
       ]),
@@ -86,9 +94,12 @@
   }
 
   function startCheckout() {
+    var email = document.getElementById("checkoutEmail");
+    if (!email.reportValidity()) return;
+    var consent = document.querySelector("[name=cart_consent]").checked;
     var btn = document.getElementById("buyBtn");
     if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Opening secure checkout…'; }
-    fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+    fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.value, cart_consent: consent }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.url) { location.href = d.url; }
